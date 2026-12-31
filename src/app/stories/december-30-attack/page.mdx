@@ -23,7 +23,7 @@ On December 30, 2026, our automated monitoring detected an active intrusion agai
 
 Public AI infrastructure deserves public accountability. This post explains how the attacker got in, how we detected and contained it, what was exposed, and what we have changed.
 
-Chat and the API are still offline while we finish this work. We'll post here when they're back.
+*Update, December 31: chat and the API are back online.*
 
 ## The short version
 
@@ -77,7 +77,7 @@ Stopping an incident is only half the job. If a similar flaw appears again, an a
 
 ### 1. A smaller chat application
 
-We disabled custom plug-ins, removed features the chat application doesn't need, and restricted its administrative functions. New rules at the edge of our network stop requests to sensitive functions before they reach the application.
+We disabled custom plug-ins, removed features the chat application doesn't need, and restricted its administrative functions. New rules at the edge of our network stop requests to sensitive functions before they reach the application. Requests can also no longer go around our firewall to reach our servers directly, which was possible before.
 
 ### 2. A separate database login for every service
 
@@ -108,7 +108,7 @@ We rotated the affected credentials and database logins, ended all existing sess
 
 **If we wrote to you about an exposed key or file:** Revoke the credential named in our message and create a new one with that provider. Then check the account for activity you don't recognize.
 
-**If you didn't hear from us:** You'll be asked to sign in again when chat returns. If you ever pasted a live key or password into a chat, or uploaded one in a file, replacing it is a sensible precaution.
+**If you didn't hear from us:** You'll be asked to sign in again. If you ever pasted a live key or password into a chat, or uploaded one in a file, replacing it is a sensible precaution.
 
 In any AI chat tool, avoid pasting live API keys or uploading files that contain them.
 
