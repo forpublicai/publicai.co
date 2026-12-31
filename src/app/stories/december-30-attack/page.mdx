@@ -1,0 +1,125 @@
+import { createStoryMetadata } from '@/lib/story-metadata';
+
+export const metadata = createStoryMetadata({
+  title: "The attack on chat.publicai.co",
+  description: "What happened, how we caught it, and what we've changed.",
+  date: "December 30, 2026",
+  image: "/december-30-incident-thumb.png",
+  alt: "Incident report, December 30, 2026",
+  ogImage: "/december-30-incident-og.png",
+});
+
+# The attack on chat.<wbr />publicai.co
+
+*What happened, how we caught it, and what we've changed.*
+
+*December 30, 2026*
+
+<PhotoFigure src="/december-30-incident-card.png" alt="Incident report, December 30, 2026" caption="" />
+
+***This is an actively developing situation.*** *We will add updates to this post as we get more information.*
+
+On December 30, 2026, our automated monitoring detected an active intrusion against our free chat platform, chat.publicai.co. Over roughly 85 minutes, an attacker exploited a misconfigured setting in our chat application Open WebUI, reached parts of its internal environment, and went looking for sensitive information. Thanks to monitoring and fast action from our infrastructure engineer Sean, we were able to respond to the attack within minutes.
+
+Public AI infrastructure deserves public accountability. This post explains how the attacker got in, how we detected and contained it, what was exposed, and what we have changed.
+
+Chat and the API are still offline while we finish this work. We'll post here when they're back.
+
+## The short version
+
+- **When it happened:** December 30, 2026. Suspicious activity began at about 16:08 UTC and stopped at about 17:17 UTC.
+- **What happened:** A misconfigured plug-in feature let a newly registered user run unauthorized code inside our chat application.
+- **What was exposed:** Internal credentials for the chat application, and a limited number of third-party API keys that users had pasted into chats or included in uploaded files. A few uploaded files held other sensitive material, such as configuration files.
+- **How quickly we responded:** Monitoring raised an alert about 11 minutes after the probing began. We put emergency containment in place within the next half hour.
+- **When we contacted users:** We identified the 13 affected accounts and wrote to each of them within approximately 1 hour of the attack.
+- **What we've changed:** Tighter isolation, separate databases for each service, narrower access, and automatic redaction of API keys before chats and files are stored.
+
+## How the attacker got in
+
+At about 15:50 UTC, someone registered a new account on chat.publicai.co with a disposable email address. At 16:08 UTC, the probing began.
+
+Our chat platform runs on Open WebUI, an open-source interface with a power-user feature for custom Python plug-ins. Our configuration had left that feature open to regular users, without the isolation it needs. A brand-new account could submit code and our application would run it.
+
+The attacker used this to run a series of scripts that inspected the application and searched for credentials. They routed requests through a rotating network of mobile connections in several countries, which made them harder to spot or block by IP address.
+
+## How we caught it
+
+The attacker tried to hide, but their requests still left errors in our central logs.
+
+At 16:19 UTC, our monitoring flagged unusual error messages that pointed to database access and a search for credentials. That triggered a high-severity alert, and our team began investigating.
+
+### What they reached
+
+- **The chat application's own configuration:** This included credentials and signing information for the application. We have since rotated or revoked them.
+- **Users' third-party credentials:** A limited number of API keys and other sensitive details that users had pasted into conversations or uploaded in files. We identified the affected accounts and the specific items involved.
+- **A shared database server:** At the time, several of our services shared one database login. The attacker was able to list the tables on that server. In principle, this put other users' chats and account data within reach. Based on our review of the logs so far, they did not access other users' chats or account data.
+
+### What held
+
+- **The AI model gateway:** Attempts to use its administrative functions were rejected.
+- **Cloud infrastructure:** Attempts to reach our other cloud services, stored secrets and host credentials were blocked.
+
+## Containing the attack
+
+At about 16:47 UTC, we put emergency containment in place. We removed the ability to create plug-ins, disabled the affected features, locked the attacker's accounts and ended their sessions.
+
+The attacker registered more accounts and tried other parts of the application. Those attempts were blocked.
+
+Then they got back in. During the first wave they had taken the key our chat application uses to sign login sessions, and at about 17:11 UTC they used it to forge an administrator login. The original plug-in route was already closed. But for about six minutes they were able to use a different administrator feature to scan uploaded files for more keys.
+
+That activity stopped at about 17:17 UTC. We then replaced the signing key, which made the forged login useless, and signed everyone out. We have not observed any successful malicious activity since.
+
+Our investigation also uncovered a related intrusion on December 15 and 16. It involved an email service credential, which we revoked and deleted. Our audit records show that credential was not abused.
+
+## What we've changed
+
+Stopping an incident is only half the job. If a similar flaw appears again, an attacker should get nowhere with it. On December 30 we merged 12 security changes, across six areas.
+
+### 1. A smaller chat application
+
+We disabled custom plug-ins, removed features the chat application doesn't need, and restricted its administrative functions. New rules at the edge of our network stop requests to sensitive functions before they reach the application.
+
+### 2. A separate database login for every service
+
+Several services used to share database access. Each one now has its own login, with only the permissions it needs. If one application is compromised, that no longer opens the others' data.
+
+### 3. Phone verification for new sign-ups
+
+The attacker relied on disposable email accounts. We have built a phone verification step for new accounts, which makes throwaway sign-ups much harder. It isn't switched on yet.
+
+### 4. Automatic redaction of secrets
+
+It is easy to paste an API key into a chat, or upload a configuration file with a password in it, while asking for help with code. Users shouldn't have to rely on remembering not to.
+
+- **In chats:** Our database now detects common API key patterns and masks them before a message is stored.
+- **In uploads:** Files are scanned before they are stored, and recognized credentials are masked.
+
+This catches common patterns, not every possible secret.
+
+### 5. Tighter cloud storage and better records
+
+The chat application can now reach only the storage it needs. We have also expanded our access logs, so unusual activity is easier to see.
+
+### 6. New credentials and preserved evidence
+
+We rotated the affected credentials and database logins, ended all existing sessions, locked the attacker's accounts, and preserved the logs for further investigation.
+
+## What you should do
+
+**If we wrote to you about an exposed key or file:** Revoke the credential named in our message and create a new one with that provider. Then check the account for activity you don't recognize.
+
+**If you didn't hear from us:** You'll be asked to sign in again when chat returns. If you ever pasted a live key or password into a chat, or uploaded one in a file, replacing it is a sensible precaution.
+
+In any AI chat tool, avoid pasting live API keys or uploading files that contain them.
+
+Questions? Write to [support@publicai.co](mailto:support@publicai.co).
+
+## Help us secure Public AI
+
+The Public AI Inference Utility is a nonprofit, open source project, maintained by a largely volunteer staff. If you know application security, cloud infrastructure or incident response, we would appreciate your help.
+
+- **Join us:** Tell us what you'd like to work on through our [contributing page](/contributing).
+- **Review the code:** The chat service is [open source on GitHub](https://github.com/forpublicai/chat.publicai.co). Reviews and fixes are welcome.
+- **Report a vulnerability:** Please email [support@publicai.co](mailto:support@publicai.co) rather than opening a public issue, so we can fix it before it's widely known.
+
+Security is never finished, and this incident was a humbling reminder of that. We're sorry it happened, and we'll update this post if we learn more.

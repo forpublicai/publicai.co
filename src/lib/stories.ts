@@ -13,6 +13,7 @@ export interface NewsItem {
 export const getNewsItems = async (): Promise<NewsItem[]> => {
   // Define the news items we want to load
   const newsItemConfigs = [
+    { slug: 'december-30-attack' },
     { slug: 'apertus-1-5', featured: true },
     { slug: 'amazon-intel' },
     { slug: 'apertus' },
