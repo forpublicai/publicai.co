@@ -1,7 +1,13 @@
+"use client";
+
 // Temporary "back up" notice, due to come down January 4, 2027. To remove it, delete this file and its two lines in src/app/layout.tsx.
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function ServiceNotice() {
+  // The demo chat is a fixed panel sized to the navbar, so the notice would push the navbar under it.
+  if (usePathname() === "/chat") return null;
+
   return (
     <div
       role="status"
