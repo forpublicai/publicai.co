@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Public_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
+import ServiceNotice from "@/components/ServiceNotice";
 import Navbar from "@/components/navbar";
 import { PostHogProvider } from "@/components/posthog-provider";
 import "./globals.css";
@@ -52,6 +53,7 @@ export default function RootLayout({
         className={`${publicSans.variable} antialiased bg-background text-foreground font-sans`}
       >
         <PostHogProvider>
+          <ServiceNotice />
           <Navbar />
           {children}
         </PostHogProvider>
